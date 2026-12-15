@@ -13,7 +13,7 @@ dependencies = [
   "pydantic>=2.9,<3",
   "pydantic-settings>=2.6,<3",
   "pyyaml>=6,<7",
-  "sentdm==0.57.0",
+  "sentdm==0.58.0",
 ]
 
 [project.optional-dependencies]
