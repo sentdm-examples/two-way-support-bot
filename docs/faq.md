@@ -54,7 +54,7 @@ After a timeout or a server error the message is stored as `unconfirmed`. The fl
 
 **What does the follow up template say, and when does it go?**
 
-It says "Hi Maria, this is Harbor Coffee Roasters. We are following up on your message. Reply here and a person will answer." with the customer's first name and `BUSINESS_NAME`. Staff send it with a button, on a thread they hold, mostly when the WhatsApp window is closed. It must be approved before a send works.
+It says "Hi Maria, this is Harbor Coffee Roasters. We are following up on your message. Reply here and a person will answer." with the customer's first name and `BUSINESS_NAME`. Staff send it with a button, on a thread they hold, mostly when the WhatsApp window is closed, see [the 24 hour window](whatsapp-24-hour-window.md). It must be approved before a send works.
 
 ## Running it
 
