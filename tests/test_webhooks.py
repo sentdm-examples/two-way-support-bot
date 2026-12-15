@@ -193,6 +193,7 @@ def test_a_failed_delivery_records_the_reason_on_the_message_and_the_timeline(en
     assert bot.status == "failed"
     assert bot.reason is not None
     assert PHONE not in bot.reason
+    assert bot.reason.startswith("DELIVERY_001: ")
     assert "delivery_failed" in env.event_kinds()
 
 
@@ -229,6 +230,51 @@ def test_an_opt_out_from_sent_creates_the_contact_so_the_first_text_is_refused(e
     assert env.state.threads.contact_by_phone(PHONE_B) is not None
     receive(client, env, "What are your hours?", PHONE_B)
     assert env.messenger.texts == []
+
+
+def sent_contact_event(event: str, contact: str, text: str) -> dict[str, object]:
+    """A contact event shaped like the Sent events reference: `from` is the contact, `to` is the business number."""
+    return {
+        "field": "contact",
+        "event": event,
+        "timestamp": "2026-09-24T14:00:00Z",
+        "payload": {
+            "account_id": "7ba7b820-9dad-11d1-80b4-00c04fd430c8",
+            "contact_id": "a1b2c3d4-9dad-11d1-80b4-00c04fd430c8",
+            "from": contact,
+            "to": "+18005550100",
+            "opt_out": event == "contact.opt_out",
+            "source": "INBOUND_KEYWORD",
+            "channel": "sms",
+            "text": text,
+            "message_id": None,
+            "template_id": None,
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    ("event", "text", "expected"), [("contact.opt_out", "STOP", True), ("contact.opt_in", "START", False)]
+)
+def test_contact_events_in_the_sent_reference_shape_act_on_the_contact_not_the_business_number(
+    env: Env, event: str, text: str, expected: bool
+) -> None:
+    client = client_for(env)
+    env.open_thread(PHONE_B)
+    if not expected:
+        env.state.threads.set_opted_out(env.contact(PHONE_B).id, True, source="customer")
+    response = post_event(client, env, sent_contact_event(event, PHONE_B, text))
+    assert json_body(response)["result"] == ("opted_out" if expected else "opted_in")
+    assert env.contact(PHONE_B).opted_out is expected
+    assert env.state.threads.contact_by_phone("+18005550100") is None
+
+
+@pytest.mark.parametrize("event", ["contact.help", "contact.custom_keyword"])
+def test_help_and_custom_keyword_events_change_no_consent(env: Env, event: str) -> None:
+    env.open_thread(PHONE_B)
+    response = post_event(client_for(env), env, sent_contact_event(event, PHONE_B, "HELP"))
+    assert json_body(response)["result"] == "ignored"
+    assert env.contact(PHONE_B).opted_out is False
 
 
 # ---- failures ---------------------------------------------------------------------------------------------------
