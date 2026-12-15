@@ -27,8 +27,7 @@ A move is one conditional database update, so two racing requests cannot both wi
 | --- | --- | --- |
 | `customer_asked` | The customer asked for a person | A word or phrase of `person_request` in the knowledge file, such as `agent`, `human` or `talk to a person` |
 | `needs_person` | The topic needs a person | A word or phrase of a `needs_person` topic: complaint, damaged item, allergy, billing dispute |
-| `cancel_request` | A request to cancel an order | A text that asks to cancel an order, such as `cancel my order` or `cancel HC-1001`, naming an order the sender owns. The bot never cancels anything. Without an order number it asks for one, and for another customer's order it gives the same neutral reply as for an unknown order |
-| `cancel_request` | A request to cancel an order | A cancel phrase or keyword, or the word `cancel` with an order number, naming an order that belongs to the sender. The bot cancels nothing |
+| `cancel_request` | A request to cancel an order | A cancel phrase or keyword, or the word `cancel` with an order number, naming an order the sender owns, such as `cancel my order` or `cancel HC-1001`. The bot cancels nothing. Without an order number it asks for one, and for another customer's order it gives the same neutral reply as for an unknown order |
 | `refund_over_limit` | A refund above the limit | A refund request whose amount, or whose named order, is above `REFUND_HANDOFF_CENTS` (5000, so $50) |
 | `refund_amount_unclear` | refund amount unclear | A refund request with a number that cannot be read as an amount, such as `5x` |
 | `misses` | The bot could not help twice in a row | `HANDOFF_AFTER_MISSES` unhelpful replies in a row. The console shows the configured number |
