@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "app.py": {
+      "maxDuration": "max",
+      "includeFiles": "{support_bot/static/**,knowledge/**,templates/**}"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+.venv
+.git
+.github
+data
+docs
+tests
+.mypy_cache
+.ruff_cache
+.pytest_cache
+__pycache__
+*.egg-info
+orders.json
+orders.csv

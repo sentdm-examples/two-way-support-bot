@@ -1,0 +1,173 @@
+# The knowledge file for Harbor Coffee Roasters, a fictional shop. The bot answers only from this file.
+#
+# Every customer text is lowercased and stripped of punctuation. A keyword matches one word, a phrase matches
+# consecutive words, so plural forms are listed on purpose. Each keyword counts one point and each phrase two.
+# The intent with the most points answers. A tie goes to the intent listed first.
+# A term may appear only once in the whole file, so two intents never fight over the same word.
+#
+# Placeholders: {business_name} and {support_hours} come from the settings. The order messages add their own.
+
+version: 1
+order_prefix: HC
+
+messages:
+  help: >-
+    {business_name} support. Ask about hours, shipping, returns, subscriptions, grind sizes or an order
+    (send the order number, like HC-1001). Reply AGENT to reach a person. Reply STOP to opt out.
+  fallback: >-
+    Sorry, that is not something this line can answer yet. Try asking about hours, shipping, returns,
+    subscriptions, grind sizes or an order number, or reply AGENT to reach a person.
+  handoff_notice: >-
+    Thanks. A person from {business_name} will reply here. Support hours: {support_hours}.
+    The automated replies stop until then.
+  order_ask_number: >-
+    Send the order number from your confirmation, like HC-1001, and the status follows.
+  order_not_found: >-
+    No order matches that number for this phone number. Check the number in your confirmation text,
+    or reply AGENT to reach a person.
+  cancel_ask_number: >-
+    Send the number of the order to cancel, like HC-1001. A person then checks whether it can still be cancelled.
+  cancel_notice: >-
+    Thanks. A person from {business_name} will check whether order {number} can still be cancelled and reply here.
+    Support hours: {support_hours}. The automated replies stop until then.
+  order_found: "Order {number} is {status}. Items: {items}.{eta}"
+  order_eta: " Expected delivery: {eta}."
+
+order_statuses:
+  placed: received and waiting to be roasted
+  roasting: being roasted
+  shipped: on its way
+  delivered: delivered
+  cancelled: cancelled
+
+# A customer who asks for a person. The thread moves to a person at once.
+person_request:
+  keywords: [agent, human, representative, operator, supervisor, manager, staff]
+  phrases:
+    - real person
+    - live person
+    - talk to someone
+    - speak to someone
+    - talk to a person
+    - speak to a person
+    - customer service
+
+# A request to cancel an order. The bot never cancels anything. With an order number the customer owns, the
+# thread goes to a person. Without a number the bot asks for it. The bare word "cancel" stays a compliance word, so a
+# text that is only "cancel" opts the customer out. A text with "cancel" and an order number counts here as well.
+cancel_request:
+  keywords: [cancellation, cancelling, canceling]
+  phrases:
+    - cancel order
+    - cancel my order
+    - cancel the order
+    - cancel this order
+    - cancel an order
+    - cancel our order
+
+# Refund requests. At or below REFUND_HANDOFF_CENTS the returns answer applies, above it a person decides.
+# The amount comes from the text ("$80") or from the order number the customer names.
+refund:
+  answer_intent: returns
+  keywords: [refund, refunds, refunded, reimburse, reimbursement]
+  phrases:
+    - money back
+    - get my money back
+
+# Topics the bot never answers. Each one moves the thread to a person.
+needs_person:
+  - id: complaint
+    label: a complaint
+    keywords: [complaint, complain, unacceptable, terrible, awful, furious, disgusted, worst]
+    phrases:
+      - very disappointed
+      - not happy
+      - fed up
+  - id: damaged
+    label: a damaged or missing item
+    keywords: [damaged, broken, leaking, leaked, spoiled, stale, moldy, contaminated]
+    phrases:
+      - arrived broken
+      - wrong item
+      - missing item
+      - never arrived
+      - didnt arrive
+  - id: allergy
+    label: an allergy question
+    keywords: [allergy, allergic, allergen, allergens, anaphylaxis]
+    phrases:
+      - cross contamination
+      - nut free
+  - id: billing_dispute
+    label: a billing dispute
+    keywords: [chargeback, overcharged, dispute, unauthorized, fraud]
+    phrases:
+      - charged twice
+      - double charged
+      - wrong charge
+      - billing error
+      - billing problem
+
+intents:
+  - id: hours
+    keywords: [hours, open, opens, closed, closing, closes, schedule]
+    phrases:
+      - what time
+      - are you open
+      - opening hours
+      - business hours
+      - store hours
+    answer: >-
+      The Dock Street cafe is open every day, 7am to 4pm. Support replies come {support_hours}.
+  - id: shipping
+    keywords: [shipping, ship, delivery, deliver, postage, freight]
+    phrases:
+      - how long does it take
+      - shipping cost
+      - free shipping
+    answer: >-
+      Orders ship within 2 business days. Standard shipping is $5, and orders over $40 ship free.
+      Delivery takes 3 to 5 business days.
+  - id: returns
+    keywords: [return, returns, exchange, exchanges, replace, replacement]
+    phrases:
+      - return policy
+      - send it back
+    answer: >-
+      Unopened bags can be returned within 30 days. An opened bag with a problem is replaced or refunded
+      when the order number is sent to us. Refunds go back to the original payment method in 5 to 7 business days.
+  - id: subscriptions
+    keywords: [subscription, subscriptions, recurring, autoship]
+    phrases:
+      - auto ship
+      - pause my plan
+      - skip a shipment
+    answer: >-
+      Subscriptions ship every 2, 4 or 6 weeks. Pause, skip or change one in your account on the website
+      at least 3 days before the next ship date.
+  - id: order_status
+    action: order_status
+    keywords: [order, orders, tracking, track, package, parcel]
+    phrases:
+      - where is my order
+      - where is my package
+      - order status
+      - tracking number
+  - id: grind_sizes
+    keywords: [grind, grinds, grinding, ground]
+    phrases:
+      - whole bean
+      - french press
+      - pour over
+      - cold brew
+      - which grind
+    answer: >-
+      Choose whole bean, coarse for French press, medium for drip and pour over, or fine for espresso.
+      The grind is set at checkout. To change an order that has not shipped, reply AGENT.
+  - id: contact
+    keywords: [contact, email, address, location, visit]
+    phrases:
+      - where are you
+      - reach you
+    answer: >-
+      Email support@example.com or text this number. The cafe and roastery are at 14 Dock Street.

@@ -1,0 +1,3 @@
+name: two-way-support-bot CodeQL
+paths-ignore:
+  - tests

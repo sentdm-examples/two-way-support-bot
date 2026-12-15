@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support console sign in</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to the sign in form</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">HC</span>
+        <span id="business">Harbor Coffee Roasters</span>
+        <span class="tag">Support</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="frame full-height" id="main">
+    <section class="band pad hero" aria-labelledby="title">
+      <div class="rise">
+        <p class="eyebrow">Staff</p>
+        <h1 id="title" class="mt-14">Sign in<br>to the support line.</h1>
+      </div>
+      <p class="lede rise d-2">Read what customers asked, see what the bot answered, and take over when a person is needed.</p>
+    </section>
+
+    <section class="band split">
+      <div class="pane rise d-3">
+        <form class="form" id="login-form" novalidate>
+          <label for="name">Your name
+            <input id="name" name="name" type="text" autocomplete="name" maxlength="60" aria-describedby="name-help">
+            <small id="name-help">Shown to your colleagues and in the thread as the person who replied.</small>
+          </label>
+          <label for="password">Password
+            <span class="password-field">
+              <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="error">
+              <button type="button" class="reveal" id="reveal" aria-label="Show password">Show</button>
+            </span>
+          </label>
+          <p class="alert-error" id="error" role="alert" hidden></p>
+          <div class="nav">
+            <span class="muted">Sessions last 12 hours.</span>
+            <button type="submit" class="btn btn-primary" id="submit">Sign in</button>
+          </div>
+        </form>
+      </div>
+      <aside class="panel" aria-label="About this page">
+        <div class="lock-card rise d-4">
+          <span class="sphere" aria-hidden="true"></span>
+          <div>
+            <strong>Staff only</strong>
+            <p class="muted">Phone numbers are masked here. Sign in only if you work on this support line.</p>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+  <script type="module" src="/static/js/login.js"></script>
+</body>
+</html>

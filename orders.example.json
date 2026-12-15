@@ -1,0 +1,28 @@
+[
+  {
+    "number": "HC-2001",
+    "phone": "+14155550121",
+    "customer_name": "Ruth Alvarez",
+    "status": "shipped",
+    "items": ["2 bags Harbor Blend 12 oz", "1 bag Dock Street Decaf 12 oz"],
+    "eta": "2026-12-18",
+    "total": "54.00"
+  },
+  {
+    "number": "HC-2002",
+    "phone": "+14155550122",
+    "customer_name": "Ben Okafor",
+    "status": "roasting",
+    "items": ["1 bag Lighthouse Espresso 2 lb"],
+    "total": "38.00"
+  },
+  {
+    "number": "HC-2003",
+    "phone": "+14155550123",
+    "customer_name": "Chloe Martin",
+    "status": "delivered",
+    "items": ["3 bags Sunrise Light Roast 12 oz"],
+    "eta": "2026-12-10",
+    "total": "57.00"
+  }
+]

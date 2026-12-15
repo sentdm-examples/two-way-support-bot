@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: two-way-support-bot
+    runtime: docker
+    plan: starter
+    healthCheckPath: /healthz
+    disk:
+      name: support-data
+      mountPath: /app/data
+      sizeGB: 1
+    envVars:
+      - key: SENT_DM_API_KEY
+        sync: false
+      - key: WEBHOOK_SECRET
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: SESSION_SECRET
+        sync: false
+      - key: HOST
+        value: 0.0.0.0
+      - key: PORT
+        value: "8080"
+      - key: BUSINESS_TIMEZONE
+        value: America/New_York
+      - key: TRUST_PROXY
+        value: "1"

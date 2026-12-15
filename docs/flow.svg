@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 1262" width="1260" height="1262" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="15" role="img" aria-label="Sequence of a conversation: the customer texts, Sent delivers a signed webhook, the bot answers or hands the thread to a person, staff take the thread and reply under the channel rules, and delivery statuses come back.">
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#266df0"/></marker></defs>
+<rect width="1260" height="1262" fill="#fdfcfc"/>
+<rect x="16" y="104" width="1228" height="148" rx="12" fill="#f3f5fb"/>
+<circle cx="46" cy="128" r="15" fill="#130f0c"/><text x="46" y="133" text-anchor="middle" fill="#fdfcfc" font-weight="700" font-size="15">1</text>
+<text x="72" y="133" fill="#130f0c" font-weight="600">Text in</text>
+<rect x="16" y="262" width="1228" height="148" rx="12" fill="#f3f5fb"/>
+<circle cx="46" cy="286" r="15" fill="#130f0c"/><text x="46" y="291" text-anchor="middle" fill="#fdfcfc" font-weight="700" font-size="15">2</text>
+<text x="72" y="291" fill="#130f0c" font-weight="600">Bot answers</text>
+<rect x="16" y="420" width="1228" height="192" rx="12" fill="#f3f5fb"/>
+<circle cx="46" cy="444" r="15" fill="#130f0c"/><text x="46" y="449" text-anchor="middle" fill="#fdfcfc" font-weight="700" font-size="15">3</text>
+<text x="72" y="449" fill="#130f0c" font-weight="600">Hand off</text>
+<rect x="16" y="622" width="1228" height="104" rx="12" fill="#f3f5fb"/>
+<circle cx="46" cy="646" r="15" fill="#130f0c"/><text x="46" y="651" text-anchor="middle" fill="#fdfcfc" font-weight="700" font-size="15">4</text>
+<text x="72" y="651" fill="#130f0c" font-weight="600">Take</text>
+<rect x="16" y="736" width="1228" height="280" rx="12" fill="#f3f5fb"/>
+<circle cx="46" cy="760" r="15" fill="#130f0c"/><text x="46" y="765" text-anchor="middle" fill="#fdfcfc" font-weight="700" font-size="15">5</text>
+<text x="72" y="765" fill="#130f0c" font-weight="600">Reply</text>
+<rect x="16" y="1026" width="1228" height="104" rx="12" fill="#f3f5fb"/>
+<circle cx="46" cy="1050" r="15" fill="#130f0c"/><text x="46" y="1055" text-anchor="middle" fill="#fdfcfc" font-weight="700" font-size="15">6</text>
+<text x="72" y="1055" fill="#130f0c" font-weight="600">Status</text>
+<rect x="16" y="1140" width="1228" height="104" rx="12" fill="#f3f5fb"/>
+<circle cx="46" cy="1164" r="15" fill="#130f0c"/><text x="46" y="1169" text-anchor="middle" fill="#fdfcfc" font-weight="700" font-size="15">7</text>
+<text x="72" y="1169" fill="#130f0c" font-weight="600">Finish</text>
+<line x1="150" y1="76" x2="150" y2="1248" stroke="#c9c6c4" stroke-width="1.5" stroke-dasharray="5 5"/><line x1="400" y1="76" x2="400" y2="1248" stroke="#c9c6c4" stroke-width="1.5" stroke-dasharray="5 5"/><line x1="650" y1="76" x2="650" y2="1248" stroke="#c9c6c4" stroke-width="1.5" stroke-dasharray="5 5"/><line x1="900" y1="76" x2="900" y2="1248" stroke="#c9c6c4" stroke-width="1.5" stroke-dasharray="5 5"/><line x1="1120" y1="76" x2="1120" y2="1248" stroke="#c9c6c4" stroke-width="1.5" stroke-dasharray="5 5"/>
+<line x1="156" y1="148" x2="394" y2="148" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="275.0" y="140" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Texts the support number</text>
+<line x1="406" y1="192" x2="644" y2="192" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="525.0" y="184" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Signed message.received</text>
+<line x1="656" y1="236" x2="894" y2="236" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="775.0" y="228" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Verify, claim id, store text</text>
+<path d="M656 298 H720 V314 H662" fill="none" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="734" y="310" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Matches words in the knowledge file</text>
+<line x1="644" y1="350" x2="406" y2="350" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="525.0" y="342" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Reply with idempotency key</text>
+<line x1="394" y1="394" x2="156" y2="394" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="275.0" y="386" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">The answer arrives</text>
+<line x1="156" y1="464" x2="394" y2="464" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="275.0" y="456" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Asks for a person</text>
+<line x1="406" y1="508" x2="644" y2="508" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="525.0" y="500" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Signed message.received</text>
+<line x1="656" y1="552" x2="894" y2="552" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="775.0" y="544" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Thread moves to waiting</text>
+<line x1="644" y1="596" x2="406" y2="596" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="525.0" y="588" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Handoff notice, bot goes quiet</text>
+<line x1="1114" y1="666" x2="656" y2="666" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="885.0" y="658" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Takes the thread</text>
+<line x1="656" y1="710" x2="894" y2="710" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="775.0" y="702" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">with_person, held by staff</text>
+<line x1="1114" y1="780" x2="656" y2="780" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="885.0" y="772" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Reply in free text</text>
+<path d="M656 816 H720 V832 H662" fill="none" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="734" y="828" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Opt out, window and quiet hours checks</text>
+<line x1="644" y1="868" x2="406" y2="868" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="525.0" y="860" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Send, or hold for quiet hours</text>
+<line x1="394" y1="912" x2="156" y2="912" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="275.0" y="904" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">The reply arrives</text>
+<line x1="656" y1="956" x2="1114" y2="956" stroke="#266df0" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="885.0" y="948" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Window closed: refused, template offered</text>
+<line x1="1114" y1="1000" x2="656" y2="1000" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="885.0" y="992" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Sends the follow up template</text>
+<line x1="406" y1="1070" x2="644" y2="1070" stroke="#266df0" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a)"/>
+<text x="525.0" y="1062" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Status webhooks</text>
+<line x1="656" y1="1114" x2="894" y2="1114" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="775.0" y="1106" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Status only moves forward</text>
+<line x1="1114" y1="1184" x2="656" y2="1184" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="885.0" y="1176" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Hands back to the bot, or closes with a note</text>
+<line x1="656" y1="1228" x2="894" y2="1228" stroke="#266df0" stroke-width="2" marker-end="url(#a)"/>
+<text x="775.0" y="1220" text-anchor="middle" fill="#130f0c" stroke="#f3f5fb" stroke-width="5" paint-order="stroke">Timeline records who and why</text>
+<rect x="95.0" y="24" width="110" height="46" rx="12" fill="#130f0c"/><text x="150" y="53" text-anchor="middle" fill="#fdfcfc" font-weight="600">Customer</text><rect x="350.0" y="24" width="100" height="46" rx="12" fill="#130f0c"/><text x="400" y="53" text-anchor="middle" fill="#fdfcfc" font-weight="600">Sent</text><rect x="580.0" y="24" width="140" height="46" rx="12" fill="#130f0c"/><text x="650" y="53" text-anchor="middle" fill="#fdfcfc" font-weight="600">Support bot</text><rect x="840.0" y="24" width="120" height="46" rx="12" fill="#130f0c"/><text x="900" y="53" text-anchor="middle" fill="#fdfcfc" font-weight="600">Database</text><rect x="1045.0" y="24" width="150" height="46" rx="12" fill="#130f0c"/><text x="1120" y="53" text-anchor="middle" fill="#fdfcfc" font-weight="600">Staff console</text>
+</svg>

@@ -1,0 +1,34 @@
+{
+  "name": "support_follow_up",
+  "category": "UTILITY",
+  "language": "en_US",
+  "definition": {
+    "body": {
+      "multiChannel": {
+        "type": "text",
+        "template": "Hi {{0:variable}}, this is {{1:variable}}. We are following up on your message. Reply here and a person will answer.",
+        "variables": [
+          {
+            "id": 0,
+            "name": "customer_name",
+            "type": "variable",
+            "props": {
+              "variableType": "text",
+              "sample": "Maria"
+            }
+          },
+          {
+            "id": 1,
+            "name": "business_name",
+            "type": "variable",
+            "props": {
+              "variableType": "text",
+              "sample": "Harbor Coffee Roasters"
+            }
+          }
+        ]
+      }
+    },
+    "definitionVersion": "1.0"
+  }
+}

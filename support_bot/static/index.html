@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Support console</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#view">Skip to the content</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">HC</span>
+        <span id="business">Harbor Coffee Roasters</span>
+        <span class="tag">Support</span>
+      </div>
+      <div class="top-actions">
+        <span id="mode" class="mode"></span>
+        <span id="staff" class="who-am-i"></span>
+        <button type="button" id="signout" class="btn btn-ghost btn-sm" hidden>Sign out</button>
+      </div>
+    </div>
+  </header>
+  <nav class="frame tabnav" aria-label="Console sections">
+    <a href="#/board/waiting" id="nav-board">Threads</a>
+    <a href="#/readiness" id="nav-readiness">Readiness</a>
+    <a href="#/orders" id="nav-orders">Orders</a>
+  </nav>
+
+  <main class="frame" id="view" tabindex="-1">
+    <section class="band pad"><p class="muted">Loading the console.</p></section>
+  </main>
+
+  <dialog id="close-dialog" aria-labelledby="close-title">
+    <form id="close-form" class="dialog-body form" method="dialog">
+      <div class="dialog-head">
+        <h2 id="close-title">Close this thread</h2>
+      </div>
+      <label for="close-note">Note for the record
+        <textarea id="close-note" name="note" maxlength="500" placeholder="What was done, for the next person who reads the thread."></textarea>
+        <small>The customer does not see this note. The thread reopens if the customer writes again.</small>
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="btn btn-ghost" id="close-cancel">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="close-confirm">Close thread</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite"></div>
+  <script type="module" src="/static/js/app.js"></script>
+</body>
+</html>
