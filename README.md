@@ -4,7 +4,15 @@
 
 # Two way support bot
 
-A text support line for a fictional shop, Harbor Coffee Roasters, built on the [Sent](https://sent.dm) API. A customer texts by SMS or WhatsApp. A keyword bot answers from a small knowledge file: opening hours, shipping, returns, subscriptions, grind sizes and order status by order number. When the customer asks for a person, the topic needs one, a refund is above a limit, the customer asks to cancel an order or the bot misses twice, the thread moves to a waiting list and the bot stops answering it. A staff member takes the thread in a console and replies in free text. There is no model, so the replies are the ones in the file and every rule can be read in the code.
+A two way SMS and WhatsApp support bot with human handoff, in Python and FastAPI, built on the [Sent](https://sent.dm) API. A keyword bot answers from one file: opening hours, shipping, returns, subscriptions, grind sizes and order status by order number. When the customer asks for a person, the topic needs one, a refund is above a limit, the customer asks to cancel an order or the bot misses twice in a row, the thread goes to a waiting list, the bot goes quiet on it and a staff member takes over in a web console. There is no language model, so every reply is a line you can read. The sample shop is fictional (Harbor Coffee Roasters) and you can run the whole thing offline with `python scripts/demo.py`, no account and no key.
+
+**Use it as a starting point if you need:**
+
+- a text support line for a small shop, where a person answers what the bot cannot
+- a webhook receiver that checks the signature and the replay window, claims each event id once and sends one reply per inbound message
+- the WhatsApp 24 hour window, STOP and quiet hours handled in code, with the refusal reason shown to the staff member
+
+**It is not:** a full helpdesk (no tickets, no per-person accounts, one shared console password), a model-driven bot (the replies come from one file) or a Node project (for Express see [webhook-receivers](https://github.com/sentdm-examples/webhook-receivers)).
 
 <p>
   <a href="https://github.com/sentdm-examples/two-way-support-bot/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sentdm-examples/two-way-support-bot/actions/workflows/ci.yml/badge.svg"></a>
@@ -35,7 +43,7 @@ A support line that answers texts needs fixed answers, a way to reach a person a
 | --- | --- |
 | A bot that invents answers is a liability | Every bot reply is a line of `knowledge/harbor.yaml` or a fixed message. Nothing is generated |
 | Customers ask for a person, or the bot cannot help | A request, a needs-a-person topic, a refund above `REFUND_HANDOFF_CENTS` or `HANDOFF_AFTER_MISSES` misses moves the thread to `waiting` and the bot stops |
-| WhatsApp refuses free text 24 hours after the customer's last message | The send is refused in code with a reason, and the console offers the approved follow up template |
+| WhatsApp refuses free text 24 hours after the customer's last message | The send is refused in code with a reason, and the console offers the approved follow up template. See [the 24 hour window](docs/whatsapp-24-hour-window.md) |
 | STOP and quiet hours | An opt out word blocks every send to that contact. SMS texts are held during `QUIET_HOURS` and sent when they end |
 | Webhooks repeat and arrive late | Signature, a 5 minute replay window and an event id claim. One reply per inbound message id. A status never moves a message backwards |
 | An order lookup can show someone else's order | An order shows only to the number the text came from. An unknown order and another person's order get the same answer |
@@ -236,7 +244,7 @@ A request for a person, a needs-a-person topic, a refund above the limit, or `HA
 
 **Why can staff not send free text on WhatsApp after 24 hours?**
 
-WhatsApp allows free text only within 24 hours of the customer's last message. The app measures that window from the customer's last inbound text and refuses the send itself, with the reason, before Sent has to. The approved follow up template can go outside the window, and the customer's reply opens it again.
+WhatsApp allows free text only within 24 hours of the customer's last message. The app measures that window from the customer's last inbound text and refuses the send itself, with the reason, before Sent has to. The approved follow up template can go outside the window, and the customer's reply opens it again. See [the 24 hour window](docs/whatsapp-24-hour-window.md).
 
 **What happens on STOP?**
 
@@ -249,6 +257,30 @@ An order number is not a secret. The bot shows an order only when its phone numb
 **What does Vercel need?**
 
 Postgres, because the disk does not last between requests, and `TRUST_PROXY` set to 1, which the entry does by default. The webhook secret needs a deployed address first, see [docs/going-live.md](docs/going-live.md#vercel). Without a cron job, held texts wait for the next request.
+
+**How do I let customers text my shop and have a person take over when the bot cannot answer?**
+
+The keyword bot answers first. If the customer asks for a person, the topic needs one, a refund is above `REFUND_HANDOFF_CENTS`, or the bot misses `HANDOFF_AFTER_MISSES` times in a row, the thread moves to `waiting` and the bot stops. A staff member takes it in the console and replies in free text. See [How a conversation goes](#how-a-conversation-goes).
+
+**How do I verify a Sent webhook signature and ignore duplicate events in FastAPI?**
+
+`support_bot/verify.py` checks the signature headers and a 5 minute replay window, and `support_bot/webhooks.py` claims the event id once, so a repeated delivery does nothing. A repeated inbound message id sends no second reply. The Sent side of the contract is in the [Sent webhook docs](https://docs.sent.dm/start/webhooks).
+
+**Why does WhatsApp reject my free text reply after a day?**
+
+Free text is allowed only within 24 hours of the customer's last message. This app refuses the send itself with the reason and offers an approved template. See [the 24 hour window](docs/whatsapp-24-hour-window.md).
+
+**Is there a Node or Express version?**
+
+Not of the support bot. For Express, FastAPI and Gin webhook receivers on the Sent API see [sentdm-examples/webhook-receivers](https://github.com/sentdm-examples/webhook-receivers).
+
+**Can I use it without an account?**
+
+Yes for a look: `python scripts/demo.py` runs the app against a local stand in for Sent with six fictional threads. For real texts you need a Sent account, a number that can receive texts and a registered webhook.
+
+**Is it a helpdesk?**
+
+No. There are no tickets and no per-person accounts, and the staff share one password. See [Limitations](#limitations).
 
 More: [all FAQ answers](docs/faq.md), [project layout](docs/project-layout.md), [features](docs/features.md), [security](docs/security.md), [going live](docs/going-live.md), [contributing](CONTRIBUTING.md).
 
