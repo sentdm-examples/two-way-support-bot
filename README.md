@@ -18,7 +18,7 @@ A two way SMS and WhatsApp support bot with human handoff, in Python and FastAPI
   <a href="https://github.com/sentdm-examples/two-way-support-bot/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sentdm-examples/two-way-support-bot/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.12 or later" src="https://img.shields.io/badge/python-%E2%89%A53.12-3776ab?logo=python&logoColor=white">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white">
-  <img alt="Sent SDK 0.57.0" src="https://img.shields.io/badge/sentdm-0.57.0-266df0.svg">
+  <img alt="Sent SDK 0.58.0" src="https://img.shields.io/badge/sentdm-0.58.0-266df0.svg">
   <img alt="License MIT" src="https://img.shields.io/badge/license-MIT-green.svg">
 </p>
 
