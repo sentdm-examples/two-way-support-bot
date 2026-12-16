@@ -20,9 +20,10 @@ from .apphelp import (
     status_payload,
 )
 from .conftest import PHONE, PHONE_B, Env
+from .helpers import fake_whsec
 
 Make = Callable[..., Env]
-SIGNING_SECRET = "whsec_dGVzdC13ZWJob29rLWtleS0wMTIzNDU2Nzg5"
+SIGNING_SECRET = fake_whsec("test-webhook-key-0123456789")
 
 
 def hours_text(env: Env) -> str:

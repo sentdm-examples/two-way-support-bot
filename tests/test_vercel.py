@@ -13,10 +13,11 @@ from support_bot.vercel import LazyApp, build_vercel_app
 
 from .apphelp import BASE_URL
 from .conftest import KNOWLEDGE, PASSWORD
+from .helpers import fake_whsec
 
 GENERIC = "The service is not configured. Check the deployment logs."
 
-LOCAL_SECRET = "whsec_dGVzdC13ZWJob29rLWtleS0wMTIzNDU2Nzg5"
+LOCAL_SECRET = fake_whsec("test-webhook-key-0123456789")
 
 
 def environment(tmp_path: Path, **extra: str) -> dict[str, str]:
