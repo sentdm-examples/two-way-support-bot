@@ -181,11 +181,26 @@ def test_the_printed_banner_shows_the_address_the_password_and_a_working_simulat
     shown = capsys.readouterr().out
     assert f"Console:    {demo.url}" in shown
     assert f"Password:   {PASSWORD}" in shown
-    match = re.search(r"^\s*(HOST=\S+ WEBHOOK_SECRET=\S+ python -m support_bot\.cli simulate .*)$", shown, re.M)
+    assert DEMO_WEBHOOK_SECRET not in shown
+    match = re.search(
+        r"^\s*(HOST=\S+) WEBHOOK_SECRET=\$\((python -c '[^']+')\) (python -m support_bot\.cli simulate .*)$",
+        shown,
+        re.M,
+    )
     assert match, shown
-    words = match.group(1).split(" ", 2)
-    env = dict(item.split("=", 1) for item in words[:2])
-    assert env["WEBHOOK_SECRET"] == DEMO_WEBHOOK_SECRET
+    path = f"{Path(sys.executable).parent}:/usr/bin:/bin"
+    computed = subprocess.run(
+        ["sh", "-c", match.group(2)],
+        env={"PATH": path},
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=True,
+    )
+    assert computed.stdout.strip() == DEMO_WEBHOOK_SECRET
+    env = {"HOST": match.group(1).split("=", 1)[1], "WEBHOOK_SECRET": computed.stdout.strip()}
+    words = ["", "", match.group(3)]
     before = len(demo.mock.messages)
     result = subprocess.run(
         [
