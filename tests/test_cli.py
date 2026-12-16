@@ -191,7 +191,7 @@ def test_webhook_register_saves_the_secret_privately_and_never_prints_it(
     assert saved["WEBHOOK_SECRET"] == mock.webhooks[0].signing_secret
     assert saved["WEBHOOK_SECRET"] not in out + err
     assert stat.S_IMODE(env_file.stat().st_mode) == 0o600
-    assert mock.webhooks[0].event_types == ["message"]
+    assert mock.webhooks[0].event_types == ["message", "contact"]
 
 
 def test_registering_twice_registers_once_and_keeps_the_saved_secret(

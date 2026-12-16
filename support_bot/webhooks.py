@@ -43,7 +43,7 @@ FAILURE_WINDOW_SECONDS = 3600
 NOT_CONFIGURED = "The service is not configured. Check the deployment logs."
 
 NAME_KEYS = ("sender_name", "profile_name", "contact_name", "name")
-PHONE_KEYS = ("phone_number", "phone", "contact_phone", "inbound_number", "outbound_number", "to", "from")
+PHONE_KEYS = ("phone_number", "phone", "contact_phone", "inbound_number", "outbound_number", "from", "to")
 
 
 class UnknownMessage(Exception):
@@ -139,7 +139,10 @@ def _status(state: AppState, document: dict[str, Any], event: str, payload: dict
     if message_id is None:
         return "ignored"
     status = _text(payload.get("message_status"), 40) or event.removeprefix("message.")
-    reason = _text(payload.get("reason"), 300) or _text(payload.get("reason_code"), 80)
+    code = _text(payload.get("reason_code"), 80)
+    sentence = _text(payload.get("reason"), 300)
+    # Keep the error code beside the sentence, as `sentclient._reason` does for a send that fails at once.
+    reason = f"{code}: {sentence}" if code and sentence else code or sentence
     row = state.outbound.apply_status(message_id, status, price=_price(payload.get("price")), reason=reason)
     if row is not None:
         return "status"
