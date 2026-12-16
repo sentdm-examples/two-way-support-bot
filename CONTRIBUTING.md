@@ -31,6 +31,7 @@ The prose check fails on dashes, stock marketing words, "not just X but Y" phras
 
 - Make one change per pull request.
 - Explain why the change is needed, not only what it does.
+- Do not write a `whsec_` signing secret as one literal, even a fake one: secret scanning flags it. Build it at run time with `tests.helpers.fake_whsec`. `tests/test_no_secret_literals.py` fails if a tracked file holds one.
 - Keep the existing style: typed Python that passes `mypy --strict`, no comments unless they are needed, and plain wording in docs and UI text.
 - When you add or remove tests, update the test count in the README. `pytest -q` prints it.
 - When you add a setting, add it to `support_bot/config.py`, `.env.example` and the table in `docs/features.md`.
