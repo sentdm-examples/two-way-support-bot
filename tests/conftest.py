@@ -25,6 +25,8 @@ from support_bot.outbound import SendOutcome
 from support_bot.state import AppState, build_state
 from support_bot.threads import Inbound
 
+from .helpers import fake_whsec
+
 PASSWORD = "correct horse battery"
 SESSION_SECRET = "test-session-secret-0123456789abcdef"
 PHONE = "+14155550101"  # owns demo order HC-1001
@@ -237,7 +239,7 @@ def make_env(tmp_path: Path) -> Iterator[Callable[..., Env]]:
             "admin_password": PASSWORD,
             "session_secret": SESSION_SECRET,
             "sent_dm_api_key": "test-key",
-            "webhook_secret": "whsec_dGVzdC13ZWJob29rLWtleS0wMTIzNDU2Nzg5",
+            "webhook_secret": fake_whsec("test-webhook-key-0123456789"),
             "knowledge_file": KNOWLEDGE,
             **overrides,
         }
