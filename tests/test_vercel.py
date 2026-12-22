@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib
+import json
 import logging
 from pathlib import Path
 
@@ -210,7 +211,12 @@ def test_the_cron_route_works_through_the_lazy_entry(tmp_path: Path) -> None:
     env = environment(tmp_path, CRON_SECRET="cron-secret-0123456789")
     client = client_of(LazyApp(Counted(env, require_postgres=False)))
     assert client.get("/api/cron/flush").status_code == 401
-    ok = client.get("/api/cron/flush", headers={"authorization": "Bearer cron-secret-0123456789"})
+    config = json.loads((REPO_ROOT / "vercel.json").read_text(encoding="utf-8"))
+    daily_job = next(job for job in config["crons"] if job["schedule"] == "0 13 * * *")
+    ok = client.get(
+        daily_job["path"],
+        headers={"authorization": "Bearer cron-secret-0123456789"},
+    )
     assert ok.status_code == 200
     assert ok.json() == {"sent": 0, "cancelled": 0, "held_again": 0, "failed": 0}
 
@@ -230,3 +236,19 @@ def test_the_static_files_are_served_from_the_package_by_the_lazy_entry(tmp_path
     client = client_of(LazyApp(Counted(environment(tmp_path), require_postgres=False)))
     assert client.get("/static/js/app.js").status_code == 200
     assert client.get("/login").status_code == 200
+
+
+def test_vercel_schedules_daily_flush():
+    import json
+    from pathlib import Path
+
+    repo_folder = Path(__file__).resolve().parents[1]
+    config_file = repo_folder / "vercel.json"
+    config = json.loads(config_file.read_text(encoding="utf-8"))
+
+    expected_job = {
+        "path": "/api/cron/flush",
+        "schedule": "0 13 * * *",
+    }
+
+    assert expected_job in config.get("crons", [])

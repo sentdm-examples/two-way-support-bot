@@ -70,7 +70,7 @@ The app runs as one function. It is webhook driven, so it needs no WebSocket and
 
 The entry (`app.py`, `support_bot/vercel.py`) sets `TRUST_PROXY=1` and `PUBLIC_BASE_URL` from `VERCEL_PROJECT_PRODUCTION_URL` unless you set them. `vercel.json` sets `maxDuration` to `max` and includes the console, the knowledge file and the templates in the function.
 
-There is no timer on Vercel. A small flush step runs after each webhook and console request, and it sends held texts that are due. To send them without traffic, set `CRON_SECRET` and call `GET /api/cron/flush` with `Authorization: Bearer <CRON_SECRET>` from any scheduler. This repository ships no `crons` entry, so add one to `vercel.json` if your plan has cron. Check Vercel's cron documentation for how it sends the secret.
+After each webhook or console request, the app sends any held texts that are due. When there is no traffic, the daily cron in `vercel.json` calls `GET /api/cron/flush` during the 13:00 UTC hour (`0 13 * * *`). Set `CRON_SECRET` in the Vercel project so Vercel can send it as a bearer token. Hobby supports one run per day and rejects more frequent schedules at deploy time. On Pro, change the schedule to `*/5 * * * *` to check every five minutes.
 
 ## Troubleshooting
 
@@ -149,4 +149,4 @@ Not verified in a real run:
 - Sent sends its own compliance replies, for example to START. The app does not create them, so they are not in the thread, and their status events are dropped as `unknown_message`.
 - One knowledge file serves one language.
 - Staff share one password. There are no staff accounts and no way to take over a held thread.
-- No `crons` entry ships for Vercel.
+- On Vercel Hobby, the scheduled flush runs once a day. A held text that becomes due after that run waits for the next webhook, console request, or daily flush.

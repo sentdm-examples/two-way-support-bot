@@ -64,4 +64,4 @@ With Postgres, yes. The limits, the lockout, the event claims and the sign out l
 
 **How do held texts go out on Vercel?**
 
-There is no timer. A small flush step runs after each webhook and console request. To send them without traffic, set `CRON_SECRET` and call `/api/cron/flush` from a scheduler, see [going-live.md](going-live.md#vercel).
+Held texts are checked after each webhook and console request. On Vercel, a daily cron also checks during the 13:00 UTC hour, even when there is no traffic. Set `CRON_SECRET` to enable the scheduled flush. On Pro, you can check every five minutes with `*/5 * * * *`. See the [Vercel setup guide](going-live.md#vercel).

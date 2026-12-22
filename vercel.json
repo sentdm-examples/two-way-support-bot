@@ -4,5 +4,11 @@
       "maxDuration": "max",
       "includeFiles": "{support_bot/static/**,knowledge/**,templates/**}"
     }
-  }
+  },
+  "crons": [
+    {
+      "path": "/api/cron/flush",
+      "schedule": "0 13 * * *"
+    }
+  ]
 }
