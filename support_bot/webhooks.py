@@ -12,7 +12,6 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
-import re
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -157,14 +156,14 @@ def _status(state: AppState, document: dict[str, Any], event: str, payload: dict
     return "unknown_message"
 
 
-def opt_change(event: str) -> bool | None:
-    """True for an opt out event, False for an opt in event, None for anything else."""
-    words = re.sub(r"[^a-z]+", "_", event.lower())
-    if any(token in words for token in ("opt_out", "opted_out", "optout", "unsubscribe")):
-        return True
-    if any(token in words for token in ("opt_in", "opted_in", "optin", "subscribe")):
-        return False
-    return None
+def opt_change(event: str, payload: dict[str, Any]) -> bool | None:
+    """Opt-out state for an exact contact event, honouring a boolean payload flag."""
+    expected = {"contact.opt_out": True, "contact.opt_in": False}.get(event)
+    if expected is None and event != "contact.updated":
+        return None
+    if isinstance(flag := payload.get("opt_out"), bool) and expected is not None and flag != expected:
+        log.warning("payload.opt_out disagrees with event %s", event)
+    return flag if isinstance(flag, bool) else expected
 
 
 def _opt(state: AppState, opted_out: bool, payload: dict[str, Any]) -> str:
@@ -178,7 +177,7 @@ def _opt(state: AppState, opted_out: bool, payload: dict[str, Any]) -> str:
 def route(state: AppState, document: dict[str, Any], event: str, payload: dict[str, Any]) -> str:
     """Apply one event and name what happened. Unknown events are ignored."""
     name = event.lower()
-    changed = opt_change(name)
+    changed = opt_change(event, payload)
     if changed is not None:
         return _opt(state, changed, payload)
     if name == "message.received":

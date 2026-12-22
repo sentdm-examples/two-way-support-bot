@@ -136,7 +136,7 @@ Dated 2026-12-15, Render:
 Not verified in a real run:
 
 - Quiet hours on a real line. They were off in every real run.
-- The names of Sent's STOP and START status events. The app matches them by pattern.
+- Sent's STOP and START contact events in a real run. The app matches the exact `contact.opt_out` and `contact.opt_in` names and reads `payload.opt_out`.
 - An SMS through the Vercel deployment. The SMS run was on a laptop behind a tunnel.
 - The Postgres upgrade of an existing database to the new column. Only a compile test covers it.
 
@@ -145,7 +145,7 @@ Not verified in a real run:
 - Inbound text and delivery status events matched the code in the real SMS and WhatsApp runs. The fields of other events, such as opt events, follow Sent's event reference and the stand in and have not been compared with live deliveries.
 - Texts with media and no words are ignored. Only text is handled.
 - Orders come from a file you import. The app does not read a live order system, see [features](features.md#adapting-it).
-- The opt out event names are matched by pattern, because Sent's own STOP and START status events were not captured. A name that the pattern misses is ignored, and the opt out words in the customer's text still work.
+- Only the exact `contact.opt_out`, `contact.opt_in` and `contact.updated` events change opt out state, and a boolean `payload.opt_out` wins over the event name. A name that the pattern misses is ignored, and the opt out words in the customer's text still work.
 - Sent sends its own compliance replies, for example to START. The app does not create them, so they are not in the thread, and their status events are dropped as `unknown_message`.
 - One knowledge file serves one language.
 - Staff share one password. There are no staff accounts and no way to take over a held thread.

@@ -148,7 +148,7 @@ A text counts only when it is exactly the word, ignoring case, spacing, punctuat
 | `yes` | The same as `start`, only for a contact who is opted out. Otherwise it is an ordinary text |
 | `help`, `info` | The help message goes out, also to an opted out contact, in any thread state and during quiet hours |
 
-Sent can report an opt out too. A webhook event whose name holds `opt_out`, `opted_out`, `optout` or `unsubscribe` sets the flag, and one with `opt_in`, `opted_in`, `optin` or `subscribe` clears it. A send that Sent refuses with an opt out code sets it as well. While a contact is opted out, the bot stays silent and the console shows an Opted out label.
+Sent can report an opt out too. Only the exact `contact.opt_out`, `contact.opt_in` and `contact.updated` events change the flag. A boolean `payload.opt_out` wins over the event name, and a disagreement is logged as a warning. A send that Sent refuses with an opt out code sets it as well. While a contact is opted out, the bot stays silent and the console shows an Opted out label.
 
 ## Limits and caps
 
