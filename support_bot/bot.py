@@ -329,7 +329,7 @@ class Bot:
         if self.knowledge.cancel_request.matches(normalized) or (number and "cancel" in normalized.split()):
             return self._cancel(number, phone)
         if self.knowledge.refund.matches(normalized):
-            return self._refund(text, number, phone)
+            return self._refund(text, phone)
 
         best, best_score = None, 0
         for intent in self.knowledge.intents:
@@ -344,9 +344,13 @@ class Bot:
             return self._order_status(number, phone)
         return BotDecision("reply", self.say(best.answer or ""), intent=best.id)
 
+    def _order_numbers(self, text: str) -> list[str]:
+        """Every order number in the text, each one once, in the order they appear."""
+        found = (f"{self.knowledge.order_prefix}-{digits}" for digits in self.knowledge.order_number.findall(text))
+        return list(dict.fromkeys(found))
+
     def _order_number(self, text: str) -> str | None:
-        match = self.knowledge.order_number.search(text)
-        return f"{self.knowledge.order_prefix}-{match.group(1)}" if match else None
+        return next(iter(self._order_numbers(text)), None)
 
     def _owned_order(self, number: str, phone: str) -> OrderRecord | None:
         order = self.orders.find(number)
@@ -383,14 +387,15 @@ class Bot:
             notice=self.say(self.knowledge.messages.cancel_notice, number=order.number),
         )
 
-    def _refund(self, text: str, number: str | None, phone: str) -> BotDecision:
+    def _refund(self, text: str, phone: str) -> BotDecision:
         read = read_amounts(self.knowledge.order_number.sub(" ", text))
         amounts = list(read.cents)
-        if number is not None:
-            order = self._owned_order(number, phone)
-            if order is None:
-                return BotDecision("miss", self.message("order_not_found"), intent="order_status")
-            amounts.append(order.total_cents)
+        numbers = self._order_numbers(text)
+        orders = [order for number in numbers if (order := self._owned_order(number, phone)) is not None]
+        not_found = BotDecision("miss", self.message("order_not_found"), intent="order_status")
+        if numbers and not orders:
+            return not_found
+        amounts.extend(order.total_cents for order in orders)
         limit = self.settings.refund_handoff_cents
         if amounts and max(amounts) > limit:
             return BotDecision(
@@ -404,5 +409,7 @@ class Bot:
                 reason="refund_amount_unclear",
                 detail="The text asks for a refund and holds a number that could not be read as an amount.",
             )
+        if len(orders) < len(numbers):
+            return not_found
         answer = self.knowledge.intent(self.knowledge.refund_answer_intent)
         return BotDecision("reply", self.say(answer.answer or ""), intent=answer.id)
