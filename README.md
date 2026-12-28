@@ -222,7 +222,7 @@ pytest -q
 TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/support_test pytest -q
 ```
 
-`pytest -q` reports 1103 passed on SQLite and needs no Sent key. With `TEST_DATABASE_URL` set to a throwaway Postgres database the same suite runs there, and CI runs both. The Sent side is a local stand in (`scripts/mock_sent.py`), so the suite shows that this code follows the documented contract and does not show how Sent itself behaves. `ruff`, `mypy`, the prose check and `pip-audit` run in CI too, see [CONTRIBUTING.md](CONTRIBUTING.md).
+`pytest -q` reports 1115 passed on SQLite and needs no Sent key. With `TEST_DATABASE_URL` set to a throwaway Postgres database the same suite runs there, and CI runs both. The Sent side is a local stand in (`scripts/mock_sent.py`), so the suite shows that this code follows the documented contract and does not show how Sent itself behaves. `ruff`, `mypy`, the prose check and `pip-audit` run in CI too, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Limitations
 
