@@ -8,11 +8,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, cast
 
-from sqlalchemy import Connection, CursorResult, Engine, Result, create_engine, delete, event, inspect, text
+from sqlalchemy import Connection, CursorResult, Engine, Result, create_engine, delete, event, inspect, literal, text
 from sqlalchemy.engine.url import make_url
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, sessionmaker
 from sqlalchemy.pool import StaticPool
+from sqlalchemy.schema import DefaultClause
 
 from .models import Base, RevokedSession, WebhookEvent, utcnow
 
@@ -87,12 +88,13 @@ def _add_missing_columns(connection: Connection) -> list[str]:
                 continue
             clause = f'ALTER TABLE "{table.name}" ADD COLUMN "{column.name}" {column.type.compile(dialect=dialect)}'
             default = column.server_default
-            if default is not None and hasattr(default, "arg"):
-                arg = default.arg
-                clause += f" DEFAULT {arg if isinstance(arg, str) else getattr(arg, 'text', arg)}"
+            if isinstance(default, DefaultClause):
+                expression = literal(default.arg) if isinstance(default.arg, str) else default.arg
+                rendered = expression.compile(dialect=dialect, compile_kwargs={"literal_binds": True})
+                clause += f" DEFAULT {rendered}"
                 if not column.nullable:
                     clause += " NOT NULL"
-            connection.execute(text(clause))
+            connection.exec_driver_sql(clause)
             added.append(f"{table.name}.{column.name}")
     return added
 
