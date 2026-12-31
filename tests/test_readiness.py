@@ -294,6 +294,19 @@ def test_sandbox_mode_is_called_out(make_env: Make) -> None:
     assert "sandbox" not in by_id(run(make_env(), FakeAccount()))
 
 
+def test_vercel_warns_when_cron_secret_is_missing(make_env: Make) -> None:
+    env = make_env(vercel="1", cron_secret="")
+    check = by_id(run(env, FakeAccount()))["vercel_cron"]
+    assert check.status == "warn"
+    assert "CRON_SECRET" in (check.fix or "")
+
+    env = make_env(vercel="1", cron_secret="example-test-secret")
+    assert "vercel_cron" not in by_id(run(env, FakeAccount()))
+
+    env = make_env(vercel="", cron_secret="")
+    assert "vercel_cron" not in by_id(run(env, FakeAccount()))
+
+
 # ---- the page's endpoint --------------------------------------------------------------------------------------------
 
 

@@ -106,6 +106,7 @@ class Settings(BaseSettings):
     retention_days: int = Field(default=0, ge=0, le=3650)
 
     public_base_url: str = ""
+    vercel: str = ""
     cron_secret: str = Field(default="", repr=False)
     staff_name: str = ""
     port: int = Field(default=8080, ge=1, le=65535)

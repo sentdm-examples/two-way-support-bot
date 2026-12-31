@@ -359,6 +359,16 @@ def build_readiness(
     sandbox = check_sandbox(settings)
     if sandbox is not None:
         checks.append(sandbox)
+    if settings.vercel and not settings.cron_secret.strip():
+        checks.append(
+            Check(
+                "vercel_cron",
+                "Vercel cron",
+                "warn",
+                "CRON_SECRET is missing, so the scheduled job cannot release held replies.",
+                "Set CRON_SECRET in the Vercel project and redeploy.",
+            )
+        )
     statuses = {check.status for check in checks}
     overall: Literal["ok", "warn", "fail"] = "fail" if "fail" in statuses else "warn" if "warn" in statuses else "ok"
     return Readiness(overall, checks, (now or state.clock)())

@@ -103,7 +103,7 @@ The account needs a number that can receive texts. If it has several sender prof
 
 <p align="center">
   <a href="https://render.com/deploy?repo=https://github.com/sentdm-examples/two-way-support-bot"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render"></a>
-  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsentdm-examples%2Ftwo-way-support-bot&env=SENT_DM_API_KEY%2CWEBHOOK_SECRET%2CADMIN_PASSWORD%2CSESSION_SECRET&envDescription=The%20Sent%20API%20key%2C%20the%20webhook%20signing%20secret%2C%20an%20admin%20password%20of%20at%20least%2010%20characters%20and%20a%20session%20secret%20of%20at%20least%2016&envLink=https%3A%2F%2Fgithub.com%2Fsentdm-examples%2Ftwo-way-support-bot%2Fblob%2Fmain%2Fdocs%2Fgoing-live.md%23vercel&project-name=two-way-support-bot&repository-name=two-way-support-bot&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%7D%5D"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
+  <a href="https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fsentdm-examples%2Ftwo-way-support-bot&env=SENT_DM_API_KEY%2CWEBHOOK_SECRET%2CADMIN_PASSWORD%2CSESSION_SECRET%2CCRON_SECRET&envDescription=The%20Sent%20API%20key%2C%20the%20webhook%20signing%20secret%2C%20an%20admin%20password%20of%20at%20least%2010%20characters%20and%20a%20session%20secret%20of%20at%20least%2016&envLink=https%3A%2F%2Fgithub.com%2Fsentdm-examples%2Ftwo-way-support-bot%2Fblob%2Fmain%2Fdocs%2Fgoing-live.md%23vercel&project-name=two-way-support-bot&repository-name=two-way-support-bot&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22neon%22%2C%22productSlug%22%3A%22neon%22%7D%5D"><img src="https://vercel.com/button" alt="Deploy with Vercel"></a>
 </p>
 
 | | Always on | Serverless |
@@ -229,7 +229,7 @@ TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/support_test pyt
 - Orders come from a file you import. The app does not read a live order system.
 - The bot matches whole words and phrases from one file. It does not parse spelling mistakes or other languages.
 - Staff share one password and pick a display name, so the name is a label and not a proven identity.
-- On Vercel there is no timer. A held text goes out at the next request, or when a cron job calls `/api/cron/flush`.
+- On Vercel, held texts are checked after each request. A daily cron also calls `/api/cron/flush` during the 13:00 UTC hour. Set `CRON_SECRET` so the scheduled call can release held texts. Hobby allows this daily schedule. On Pro, use `*/5 * * * *` in `vercel.json` to check every five minutes..
 - Messages are never deleted. `RETENTION_DAYS` removes only the timeline events of closed threads.
 
 ## FAQ
