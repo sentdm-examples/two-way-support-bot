@@ -13,8 +13,8 @@ from .apphelp import BASE_URL, DANA, SAM, client_for, sign_in, staff_client
 from .conftest import PHONE, PHONE_B, STRANGER, Env
 
 Make = Callable[..., Env]
-QUIET_NIGHT = datetime(2026, 12, 15, 3, 0, tzinfo=UTC)  # 22:00 in New York
-MORNING_AFTER = datetime(2026, 12, 15, 13, 5, tzinfo=UTC)  # 08:05 in New York
+QUIET_NIGHT = datetime(2026, 12, 15, 6, 0, tzinfo=UTC)  # 22:00 in California
+MORNING_AFTER = datetime(2026, 12, 15, 16, 5, tzinfo=UTC)  # 08:05 in California
 
 ADMIN_ROUTES = [
     ("get", "/api/summary"),
@@ -222,8 +222,8 @@ def test_the_send_check_says_why_a_reply_would_be_refused(env: Env) -> None:
     env.clock.set(QUIET_NIGHT)
     quiet = client.get(thread_url(env, PHONE_B)).json()["send_check"]
     assert quiet["reason"] == "quiet_hours"
-    assert quiet["opens_at"] == "2026-12-15T13:00:00Z"
-    assert "08:00 EST" in quiet["message"]
+    assert quiet["opens_at"] == "2026-12-15T16:00:00Z"
+    assert "08:00 PST" in quiet["message"]
 
     env.state.threads.set_opted_out(env.contact(PHONE_B).id, True, source="customer")
     opted = client.get(thread_url(env, PHONE_B)).json()
@@ -386,7 +386,7 @@ def test_a_reply_in_quiet_hours_is_held_and_flush_sends_it_after(env: Env) -> No
     held = client.post(thread_url(env, action="reply"), json={"text": "Good morning, it ships today."})
     assert held.status_code == 200
     assert held.json()["status"] == "held"
-    assert held.json()["send_after"] == "2026-12-15T13:00:00Z"
+    assert held.json()["send_after"] == "2026-12-15T16:00:00Z"
     assert "08:00" in held.json()["message"]
     assert "Good morning, it ships today." not in env.messenger.bodies
 
@@ -494,3 +494,14 @@ def test_the_thread_says_which_sender_profile_replies_go_out_as_only_when_it_is_
     client = staff_client(env)
     assert client.get(thread_url(env)).json()["sender_profile"] is None
     assert client.get(thread_url(env, PHONE_B)).json()["sender_profile"] == "7c1f0a52"
+
+
+def test_recipient_clock_in_thread_preview(env: Env) -> None:
+    phone = "+12135550123"
+    env.clock.set(datetime(2026, 12, 14, 19, 0, tzinfo=UTC))
+    env.open_thread(phone)
+    env.clock.set(datetime(2026, 12, 15, 6, 30, tzinfo=UTC))
+    check = staff_client(env).get(thread_url(env, phone)).json()["send_check"]
+    assert check["opens_at"] == "2026-12-15T16:00:00Z"
+    assert "08:00 PST" in check["message"]
+    assert "08:00 PST" in check["template_message"]

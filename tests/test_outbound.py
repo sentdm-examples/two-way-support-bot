@@ -15,8 +15,8 @@ from .conftest import PHONE, PHONE_B, Env, reply_of
 
 Make = Callable[..., Env]
 
-NIGHT = datetime(2026, 12, 15, 3, 30, tzinfo=UTC)  # 22:30 in New York
-MORNING = datetime(2026, 12, 15, 13, 0, tzinfo=UTC)  # 08:00 in New York, quiet hours end
+NIGHT = datetime(2026, 12, 15, 6, 30, tzinfo=UTC)  # 22:30 in California
+MORNING = datetime(2026, 12, 15, 16, 0, tzinfo=UTC)  # 08:00 in California, quiet hours end
 
 
 def person(env: Env, text: str = "Happy to help.", *, key: str | None = None, staff: str = "Dana") -> SendOutcome:
@@ -179,13 +179,13 @@ def test_a_staff_text_at_night_is_held_and_says_when_it_goes(held_thread: Env) -
     outcome = person(env, "Your replacement is on the way.", key="n1")
     assert (outcome.status, outcome.reason, outcome.ok) == ("held", "quiet_hours", True)
     assert outcome.send_after == MORNING
-    assert "08:00 EST" in outcome.message
+    assert "08:00 PST" in outcome.message
     assert env.messenger.texts == []
     row = rows(env)[-1]
     assert (row.status, row.send_after) == ("held", MORNING)
     held = [event for event in env.events() if event.kind == "held"]
     assert len(held) == 1
-    assert "08:00 EST" in held[0].detail
+    assert "08:00 PST" in held[0].detail
 
     env.clock.set(MORNING - timedelta(seconds=1))
     assert env.state.outbound.flush().sent == 0
@@ -527,12 +527,12 @@ def test_repeating_the_request_after_a_stop_is_refused_not_resent(held_thread: E
 
 
 def test_quiet_hours_starting_before_the_retry_stop_the_retry(env: Env) -> None:
-    env.clock.set(datetime(2026, 12, 15, 1, 50, tzinfo=UTC))  # 20:50 in New York, ten minutes before quiet hours
+    env.clock.set(datetime(2026, 12, 15, 4, 50, tzinfo=UTC))  # 20:50 in California, ten minutes before quiet hours
     env.with_person()
     env.messenger.texts.clear()
     env.messenger.keys.clear()
     unconfirmed_person_text(env)
-    env.clock.set(datetime(2026, 12, 15, 2, 5, tzinfo=UTC))  # 21:05
+    env.clock.set(datetime(2026, 12, 15, 5, 5, tzinfo=UTC))  # 21:05
     result = env.state.outbound.flush()
     assert (result.sent, result.cancelled) == (0, 1)
     row = rows(env)[-1]
@@ -542,11 +542,11 @@ def test_quiet_hours_starting_before_the_retry_stop_the_retry(env: Env) -> None:
 
 
 def test_repeating_the_request_during_quiet_hours_says_so(env: Env) -> None:
-    env.clock.set(datetime(2026, 12, 15, 1, 50, tzinfo=UTC))
+    env.clock.set(datetime(2026, 12, 15, 4, 50, tzinfo=UTC))
     env.with_person()
     env.messenger.keys.clear()
     unconfirmed_person_text(env)
-    env.clock.set(datetime(2026, 12, 15, 2, 5, tzinfo=UTC))
+    env.clock.set(datetime(2026, 12, 15, 5, 5, tzinfo=UTC))
     again = person(env, "Your bag ships today.", key="c1")
     assert (again.status, again.reason) == ("refused", "quiet_hours")
     assert "not sent again" in again.message
@@ -839,3 +839,32 @@ def test_a_retry_after_a_definite_failure_keeps_the_profile(env: Env) -> None:
     assert person(env, "Hello", key="r1").status == "failed"
     assert person(env, "Hello", key="r1").status == "sent"
     assert env.messenger.accounts[-2:] == ["acct_profile", "acct_profile"]
+
+
+def test_held_release_and_timeline_use_the_recipient_zone(env: Env) -> None:
+    phone = "+12135550123"
+    env.clock.set(datetime(2026, 12, 14, 19, 0, tzinfo=UTC))
+    thread = env.with_person(phone)
+    env.clock.set(datetime(2026, 12, 15, 6, 30, tzinfo=UTC))
+    sent_before = len(env.messenger.texts)
+    for _ in range(2):
+        result = env.state.outbound.reply_as_person(thread.id, "Dana", "Ready.", client_key="west")
+        assert result.status == "held"
+        assert result.send_after == datetime(2026, 12, 15, 16, 0, tzinfo=UTC)
+        assert "08:00 PST" in result.message
+    held = [event for event in env.events(phone) if event.kind == "held"]
+    assert len(held) == 1
+    assert "08:00 PST" in held[0].detail
+    env.clock.set(datetime(2026, 12, 15, 13, 0, tzinfo=UTC))
+    # An old held row may have been scheduled for the shop's opening.
+    with env.state.db.session() as session:
+        row = session.get(Message, result.message_id)
+        assert row is not None
+        row.send_after = env.clock()
+        session.commit()
+    flush = env.state.outbound.flush()
+    assert (flush.sent, flush.held_again) == (0, 1)
+    assert len(env.messenger.texts) == sent_before
+    env.clock.advance(hours=3)
+    assert env.state.outbound.flush().sent == 1
+    assert len(env.messenger.texts) == sent_before + 1

@@ -318,7 +318,8 @@ def check_quiet_hours(settings: Settings) -> Check:
         "quiet_hours",
         label,
         "ok",
-        f"SMS replies wait between {start:%H:%M} and {end:%H:%M} {settings.business_timezone}.",
+        f"SMS replies wait between {start:%H:%M} and {end:%H:%M} in the recipient's zone, "
+        f"or {settings.business_timezone} when the number has no clear zone.",
     )
 
 

@@ -386,10 +386,10 @@ def test_a_success_after_one_failure_clears_the_counter(env: Env, monkeypatch: p
 
 def test_a_webhook_on_serverless_hosting_sends_due_held_texts_in_a_background_step(env: Env) -> None:
     env.with_person(PHONE, "Dana")
-    env.clock.set(datetime(2026, 12, 15, 3, 0, tzinfo=UTC))  # 22:00 in New York
+    env.clock.set(datetime(2026, 12, 15, 6, 0, tzinfo=UTC))  # 22:00 in California
     held = env.state.outbound.reply_as_person(env.thread().id, "Dana", "Morning note.")
     assert held.status == "held"
-    env.clock.set(datetime(2026, 12, 15, 13, 5, tzinfo=UTC))  # 08:05
+    env.clock.set(datetime(2026, 12, 15, 16, 5, tzinfo=UTC))  # 08:05
     plain = client_for(env)
     post_event(plain, env, {"event": "template.approved", "payload": {}})
     assert "Morning note." not in env.messenger.bodies

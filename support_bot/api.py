@@ -26,7 +26,7 @@ from .errors import ApiError
 from .flusher import Flusher
 from .models import Message, Order, Thread
 from .outbound import FAILED_STATUSES, SendOutcome
-from .phone import mask_phone
+from .phone import mask_phone, zone_for_phone
 from .readiness import Readiness, SentAccount, build_readiness
 from .schemas import (
     CloseBody,
@@ -228,7 +228,7 @@ def _detail(
         messages=[message_out(message) for message in detail.messages],
         events=[event_out(event) for event in detail.events],
         closed_note=mask_text(detail.closed_note) if detail.closed_note else None,
-        send_check=send_check_out(detail.send_check, template, state.settings.tz),
+        send_check=send_check_out(detail.send_check, template, zone_for_phone(contact.phone, state.settings.tz)),
         whatsapp_window_closes_at=detail.whatsapp_window_closes_at,
         can_reply=mine,
         reply_note=note,

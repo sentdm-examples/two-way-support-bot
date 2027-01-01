@@ -11,6 +11,7 @@ dependencies = [
   "sqlalchemy>=2.0,<3",
   "psycopg[binary]>=3.2,<4",
   "pydantic>=2.9,<3",
+  "phonenumbers>=9,<10",
   "pydantic-settings>=2.6,<3",
   "pyyaml>=6,<7",
   "sentdm==0.58.0",

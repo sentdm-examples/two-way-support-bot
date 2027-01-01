@@ -354,11 +354,11 @@ def test_the_detail_says_what_a_reply_would_meet(make_env: Make) -> None:
     env.clock.advance(hours=25)
     closed = env.state.threads.detail(thread_id)
     assert (closed.send_check.reason, closed.send_check.template_offered) == ("window_closed", True)
-    env.clock.set(datetime(2026, 12, 16, 3, 0, tzinfo=UTC))  # 22:00 in New York
+    env.clock.set(datetime(2026, 12, 16, 6, 0, tzinfo=UTC))  # 22:00 in California
     env.inbound("hi again", channel="sms")
     night = env.state.threads.detail(thread_id)
     assert night.send_check.reason == "quiet_hours"
-    assert night.send_check.opens_at == datetime(2026, 12, 16, 13, 0, tzinfo=UTC)
+    assert night.send_check.opens_at == datetime(2026, 12, 16, 16, 0, tzinfo=UTC)
     assert night.whatsapp_window_closes_at is None
 
 

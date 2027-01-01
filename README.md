@@ -153,7 +153,7 @@ Every setting is an environment variable. [.env.example](.env.example) lists all
 | `ADMIN_PASSWORD` | Locks the console. At least 10 characters unless `HOST` is a loopback address. |
 | `SESSION_SECRET` | Signs console sessions. At least 16 characters, required unless `HOST` is a loopback address. |
 | `BUSINESS_NAME` | The shop name in replies and in the console. `Harbor Coffee Roasters` by default. |
-| `BUSINESS_TIMEZONE` | The zone that quiet hours are read in, and the day for the bot reply count. `America/New_York` by default. |
+| `BUSINESS_TIMEZONE` | The fallback zone for quiet hours and the zone for the daily bot reply count. `America/New_York` by default. |
 | `QUIET_HOURS` | `21:00-08:00` by default, or `off`. SMS texts wait until it ends. |
 | `ALLOWED_COUNTRY_CODES` | Calling codes the bot replies to. `+1` by default, so set it for other countries, for example `+1,+44`. |
 | `FOLLOW_UP_TEMPLATE` | The approved template that reopens a closed WhatsApp window. `support_follow_up` by default. |
@@ -222,7 +222,7 @@ pytest -q
 TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/support_test pytest -q
 ```
 
-`pytest -q` reports 1127 passed on SQLite and needs no Sent key. With `TEST_DATABASE_URL` set to a throwaway Postgres database the same suite runs there, and CI runs both. The Sent side is a local stand in (`scripts/mock_sent.py`), so the suite shows that this code follows the documented contract and does not show how Sent itself behaves. `ruff`, `mypy`, the prose check and `pip-audit` run in CI too, see [CONTRIBUTING.md](CONTRIBUTING.md).
+`pytest -q` reports 1140 passed on SQLite and needs no Sent key. With `TEST_DATABASE_URL` set to a throwaway Postgres database the same suite runs there, and CI runs both. The Sent side is a local stand in (`scripts/mock_sent.py`), so the suite shows that this code follows the documented contract and does not show how Sent itself behaves. `ruff`, `mypy`, the prose check and `pip-audit` run in CI too, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Limitations
 

@@ -23,7 +23,7 @@ from .messenger_types import (
     OutboundText,
 )
 from .models import Clock, Contact, Message, Thread, new_id, utcnow
-from .phone import mask_phones_in
+from .phone import mask_phones_in, zone_for_phone
 from .ratelimit import DbRateLimiter
 from .threads import ThreadService, clean_staff
 from .windows import ALLOWED, SendCheck, can_send_free_text, can_send_template
@@ -106,6 +106,7 @@ class _Request:
 
 @dataclass(frozen=True)
 class _ContactState:
+    phone: str
     opted_out: bool
     last_inbound_at: datetime | None
 
@@ -226,10 +227,11 @@ class OutboundService:
         *,
         message_id: str | None = None,
         send_after: datetime | None = None,
+        recipient_phone: str = "",
         template_offered: bool = False,
         retryable: bool = False,
     ) -> SendOutcome:
-        local = send_after.astimezone(self.settings.tz) if send_after else None
+        local = send_after.astimezone(zone_for_phone(recipient_phone, self.settings.tz)) if send_after else None
         explained = explain_refusal(reason, local, local.tzname() if local else None) if reason else None
         if status == "sent":
             message = "The message was handed to Sent."
@@ -276,7 +278,7 @@ class OutboundService:
 
     def _check(self, request: _Request, contact: Contact, now: datetime) -> SendCheck:
         channel = contact.channel
-        state = _ContactState(contact.opted_out and not request.exempt, contact.last_inbound_at)
+        state = _ContactState(contact.phone, contact.opted_out and not request.exempt, contact.last_inbound_at)
         if request.kind == "template":
             return can_send_template(channel, state, now, self.settings)
         check = can_send_free_text(channel, state, now, self.settings)
@@ -295,6 +297,7 @@ class OutboundService:
                 return self._outcome("refused", "thread_not_found")
             contact = session.get(Contact, thread.contact_id)
             assert contact is not None
+            phone = contact.phone
             blocked = self._gate(request, thread, contact)
             if blocked is not None:
                 return blocked
@@ -319,10 +322,12 @@ class OutboundService:
                     if existing_id is None:
                         raise
         if existing_id is not None:
-            return self._existing(existing_id)
+            return self._existing(existing_id, phone)
         assert message_id is not None
         if held_until:
-            return self._outcome("held", "quiet_hours", message_id=message_id, send_after=held_until)
+            return self._outcome(
+                "held", "quiet_hours", message_id=message_id, send_after=held_until, recipient_phone=phone
+            )
         return self._dispatch(message_id)
 
     def _store(
@@ -377,7 +382,7 @@ class OutboundService:
         session.add(row)
         thread.last_message_at = now
         if held_until:
-            local = held_until.astimezone(self.settings.tz)
+            local = held_until.astimezone(zone_for_phone(contact.phone, self.settings.tz))
             self.threads.add_event(
                 session,
                 thread.id,
@@ -423,7 +428,7 @@ class OutboundService:
         failures = session.scalar(select(func.count()).select_from(Message).where(retired)) or 0
         return f"{base}:r{failures}" if failures else base
 
-    def _existing(self, message_id: str) -> SendOutcome:
+    def _existing(self, message_id: str, phone: str) -> SendOutcome:
         """The request was seen before. Resend only when the earlier try is unconfirmed, never a second copy."""
         with self.db.session() as session:
             row = session.get(Message, message_id)
@@ -433,7 +438,9 @@ class OutboundService:
         if status == "unconfirmed" or (status == "pending" and stale):
             return self._retry(message_id)
         if status == "held":
-            return self._outcome("held", "quiet_hours", message_id=message_id, send_after=send_after)
+            return self._outcome(
+                "held", "quiet_hours", message_id=message_id, send_after=send_after, recipient_phone=phone
+            )
         if status == "cancelled":
             return self._outcome("refused", reason or "unknown", message_id=message_id)
         return self._outcome("duplicate", message_id=message_id)

@@ -8,6 +8,7 @@ from typing import Literal, Protocol
 from zoneinfo import ZoneInfo
 
 from .config import Settings
+from .phone import zone_for_phone
 
 WHATSAPP_WINDOW = timedelta(hours=24)
 DEFAULT_QUIET = (time(21, 0), time(8, 0))
@@ -25,6 +26,9 @@ def normalize_channel(value: object) -> str:
 
 
 class ContactLike(Protocol):
+    @property
+    def phone(self) -> str: ...
+
     @property
     def opted_out(self) -> bool: ...
 
@@ -105,7 +109,7 @@ def can_send_free_text(channel: str, contact: ContactLike, now: datetime, settin
         return SendCheck(False, "window_closed", template_offered=True)
     if channel == "whatsapp":
         return ALLOWED
-    opens_at = quiet_hours_until(now, settings.tz, settings.quiet_window)
+    opens_at = quiet_hours_until(now, zone_for_phone(contact.phone, settings.tz), settings.quiet_window)
     if opens_at is not None:
         return SendCheck(False, "quiet_hours", opens_at)
     return ALLOWED
@@ -117,7 +121,7 @@ def can_send_template(channel: str, contact: ContactLike, now: datetime, setting
         return SendCheck(False, "opted_out")
     if channel == "whatsapp":
         return ALLOWED
-    opens_at = quiet_hours_until(now, settings.tz, settings.quiet_window)
+    opens_at = quiet_hours_until(now, zone_for_phone(contact.phone, settings.tz), settings.quiet_window)
     if opens_at is not None:
         return SendCheck(False, "quiet_hours", opens_at)
     return ALLOWED

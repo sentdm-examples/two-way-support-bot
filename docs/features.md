@@ -133,7 +133,9 @@ One Sent organization can own several sender profiles that share a WhatsApp numb
 
 ## Quiet hours
 
-`QUIET_HOURS` is `HH:MM-HH:MM` in `BUSINESS_TIMEZONE`, `21:00-08:00` by default, or `off`. A start after the end crosses midnight. The limits are wall clock times, so a change of daylight saving time keeps them.
+`QUIET_HOURS` is `HH:MM-HH:MM` on the recipient's clock, `21:00-08:00` by default, or `off`. A start after the end crosses midnight. The limits are wall clock times, so a change of daylight saving time keeps them.
+
+The app uses the offline numbering tables in [phonenumbers](https://github.com/daviddrysdale/python-phonenumbers) to look up the zone from the phone prefix. A New York area code uses New York time and a Los Angeles area code uses Los Angeles time. UK numbers identified as British use London time. An invalid, unknown or ambiguous number, including a North American toll-free number, falls back to `BUSINESS_TIMEZONE`. The prefix cannot tell where someone lives now or whether they are traveling. Sent still applies its own limits.
 
 Free text and templates on SMS, RCS and unknown channels are held during quiet hours, and that includes bot replies and the handoff notice. A held text is stored with its release time, and the console says when. The flush job sends it when quiet hours end, after running the checks again. It is dropped, with a `held_cancelled` event, when the contact opted out, when a bot text is held and a person took the thread, or when the person who wrote it no longer holds the thread. The reply to HELP is never held. A timer flushes every 30 seconds on a server. On Vercel a small flush step runs after each request, and `/api/cron/flush` runs a full pass.
 
@@ -211,7 +213,7 @@ Settings are read from the environment, and from `.env` in the working directory
 | `SENT_BASE_URL` | empty | Another Sent API address. Empty uses the default |
 | `SENT_ACCOUNT_ID` | empty | The organization's own Sent account id. Empty reads it from Sent the first time a thread on a sender profile needs it. See [Sender profiles](#sender-profiles) |
 | `BUSINESS_NAME` | `Harbor Coffee Roasters` | Used in replies, the template and the console |
-| `BUSINESS_TIMEZONE` | `America/New_York` | A zone name. Quiet hours, the day of the bot reply count and the times in the console use it |
+| `BUSINESS_TIMEZONE` | `America/New_York` | The fallback for quiet hours when the number has no clear zone. The daily bot reply count and the console clock also use it |
 | `QUIET_HOURS` | `21:00-08:00` | `HH:MM-HH:MM` or `off` |
 | `SUPPORT_HOURS` | `Monday to Friday, 9am to 5pm Eastern` | Fills `{support_hours}` in replies |
 | `KNOWLEDGE_FILE` | `knowledge/harbor.yaml` | The answers file |
