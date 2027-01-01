@@ -468,7 +468,7 @@ def test_a_contact_who_opted_out_still_gets_the_help_text(env: Env) -> None:
 
 def test_the_help_reply_is_not_held_by_quiet_hours(env: Env) -> None:
     env.inbound("STOP")
-    env.clock.set(datetime(2026, 12, 15, 3, 30, tzinfo=UTC))  # 22:30 in New York
+    env.clock.set(datetime(2026, 12, 15, 6, 30, tzinfo=UTC))  # 22:30 in California
     result = env.inbound("help")
     assert reply_of(result).status == "sent"
     other = env.inbound("what are your hours", phone=PHONE_B)

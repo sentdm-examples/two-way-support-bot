@@ -3,6 +3,10 @@
 from __future__ import annotations
 
 import re
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+import phonenumbers
+from phonenumbers.timezone import time_zones_for_number
 
 E164 = re.compile(r"\+[1-9][0-9]{6,14}")
 NANP_LENGTH = 12
@@ -15,6 +19,29 @@ _ISO_DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 def is_e164(value: str) -> bool:
     return E164.fullmatch(value) is not None
+
+
+def zone_for_phone(phone: str, fallback: ZoneInfo) -> ZoneInfo:
+    """Use the number's numbering-plan zone, or the shop zone if the prefix does not tell us enough."""
+    if not is_e164(phone):
+        return fallback
+    try:
+        number = phonenumbers.parse(phone, None)
+    except phonenumbers.NumberParseException:
+        return fallback
+    if not phonenumbers.is_valid_number(number):
+        return fallback
+    zones = time_zones_for_number(number)
+    if len(zones) == 1 and zones[0] != "Etc/Unknown":
+        name = zones[0]
+    elif number.country_code == 44 and phonenumbers.region_code_for_number(number) == "GB":
+        name = "Europe/London"
+    else:
+        return fallback
+    try:
+        return ZoneInfo(name)
+    except ZoneInfoNotFoundError:
+        return fallback
 
 
 def normalize_phone(value: str, default_country_code: str = "+1") -> str | None:

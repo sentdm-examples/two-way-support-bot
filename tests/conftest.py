@@ -33,8 +33,8 @@ PHONE = "+14155550101"  # owns demo order HC-1001
 PHONE_B = "+14155550102"  # owns demo order HC-1002
 STRANGER = "+14155550177"  # owns no order
 KNOWLEDGE = str(REPO_ROOT / "knowledge" / "harbor.yaml")
-#: Monday 10:00 in New York: outside quiet hours, and a normal working day.
-NOON = datetime(2026, 12, 14, 15, 0, tzinfo=UTC)
+#: Monday 10:00 in California: outside quiet hours, and a normal working day.
+NOON = datetime(2026, 12, 14, 18, 0, tzinfo=UTC)
 
 
 class FakeClock:

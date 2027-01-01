@@ -4,6 +4,7 @@ from datetime import UTC, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
+from phonenumbers import PhoneNumberFormat, PhoneNumberType, example_number_for_type, format_number
 
 from support_bot.config import Settings
 from support_bot.models import Contact
@@ -33,7 +34,7 @@ def settings(**overrides: object) -> Settings:
 
 
 def contact(*, opted_out: bool = False, last_inbound_at: datetime | None = START) -> Contact:
-    return Contact(phone="+14155550101", opted_out=opted_out, last_inbound_at=last_inbound_at, channel="sms")
+    return Contact(phone="+18005550101", opted_out=opted_out, last_inbound_at=last_inbound_at, channel="sms")
 
 
 @pytest.mark.parametrize(
@@ -235,3 +236,39 @@ def test_a_template_to_an_unknown_channel_needs_no_window_but_respects_quiet_hou
     stale = contact(last_inbound_at=utc("2026-12-01T00:00:00"))
     assert can_send_template("unknown", stale, utc("2026-12-14T15:00:00"), config).allowed is True
     assert can_send_template("unknown", stale, utc("2026-12-14T03:00:00"), config).reason == "quiet_hours"
+
+
+@pytest.mark.parametrize(
+    ("phone", "at", "opens"),
+    [
+        ("+12135550123", "2026-12-15T02:30", None),
+        ("+12125550123", "2026-12-15T02:30", "2026-12-15T13:00"),
+        ("+442079460123", "2026-12-15T10:00", None),
+        ("+18005550123", "2026-12-15T02:30", "2026-12-15T13:00"),
+        ("+12135550123", "2026-03-08T09:30", "2026-03-08T15:00"),
+        ("+12135550123", "2026-11-01T09:30", "2026-11-01T16:00"),
+    ],
+)
+def test_recipient_quiet_hours(phone: str, at: str, opens: str | None) -> None:
+    recipient = contact()
+    recipient.phone = phone
+    expected = utc(opens) if opens else None
+    for check in (can_send_free_text, can_send_template):
+        result = check("sms", recipient, utc(at), settings())
+        assert (result.allowed, result.opens_at) == (expected is None, expected)
+
+
+@pytest.mark.parametrize("phone", ["+19995550123", "+18005550123", "+19075550123", "invalid"])
+def test_unmapped_or_ambiguous_numbers_keep_the_shop_clock(phone: str) -> None:
+    recipient = contact()
+    recipient.phone = phone
+    check = can_send_free_text("sms", recipient, utc("2026-12-15T09:30"), settings(business_timezone="Asia/Tokyo"))
+    assert check.allowed  # 18:30 in Tokyo
+
+
+def test_british_mobile_uses_the_uk_clock() -> None:
+    example = example_number_for_type("GB", PhoneNumberType.MOBILE)
+    assert example is not None
+    recipient = contact()
+    recipient.phone = format_number(example, PhoneNumberFormat.E164)
+    assert can_send_template("sms", recipient, utc("2026-12-15T10:00"), settings()).allowed

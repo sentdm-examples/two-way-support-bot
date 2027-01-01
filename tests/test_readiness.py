@@ -284,7 +284,8 @@ def test_quiet_hours_off_is_a_warning_and_on_is_described(make_env: Make) -> Non
     assert (off.status, "QUIET_HOURS" in (off.fix or "")) == ("warn", True)
     on = by_id(run(make_env(), FakeAccount()))["quiet_hours"]
     assert on.status == "ok"
-    assert "21:00 and 08:00 America/New_York" in on.detail
+    assert "21:00 and 08:00 in the recipient's zone" in on.detail
+    assert "or America/New_York" in on.detail
 
 
 def test_sandbox_mode_is_called_out(make_env: Make) -> None:

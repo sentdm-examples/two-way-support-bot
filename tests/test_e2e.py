@@ -26,8 +26,8 @@ from support_bot.verify import encode_event, new_secret, signed_headers, status_
 from .apphelp import BASE_URL, DANA, SAM
 from .conftest import KNOWLEDGE, NOON, PASSWORD, PHONE, PHONE_B, STRANGER, FakeClock
 
-QUIET_NIGHT = datetime(2026, 12, 15, 3, 0, tzinfo=UTC)  # 22:00 in New York
-MORNING = datetime(2026, 12, 15, 13, 5, tzinfo=UTC)  # 08:05 in New York
+QUIET_NIGHT = datetime(2026, 12, 15, 6, 0, tzinfo=UTC)  # 22:00 in California
+MORNING = datetime(2026, 12, 15, 16, 5, tzinfo=UTC)  # 08:05 in California
 NUMBER = re.compile(r"\+1\d{10}")
 
 
@@ -374,7 +374,7 @@ def test_a_person_reply_in_quiet_hours_is_held_and_says_when_it_goes_out(line: L
     dana = line.staff_client("Dana")
     check = dana.get(f"/api/threads/{thread}").json()["send_check"]
     assert check["reason"] == "quiet_hours"
-    assert "08:00 EST" in check["message"]
+    assert "08:00 PST" in check["message"]
     held = dana.post(f"/api/threads/{thread}/reply", json={"text": "First thing tomorrow.", "client_key": "q1"})
     assert held.json()["status"] == "held"
     line.set_time(MORNING)
